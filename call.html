@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About the call · ARGUS</title>
+<meta name="description" content="The ARGUS call for monitoring task submissions: motivation, the benchmark, the evaluation process, and how to submit.">
+<meta property="og:title" content="ARGUS: Call for Monitoring Task Submissions">
+<meta property="og:description" content="Motivation, the benchmark, the evaluation process, and how to submit.">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("argus-theme-2");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="ARGUS overview"><svg aria-hidden="true" data-logo></svg><span>ARGUS</span></a>
+    <nav class="nav" id="nav" aria-label="Sections">
+      <a href="#motivation">Motivation</a>
+      <a href="#argus">ARGUS</a>
+      <a href="#benchmark">Benchmark</a>
+      <a href="#submission">Submission</a>
+      <a href="#evaluation">Evaluation process</a>
+      <a href="#references">References</a>
+    </nav>
+    <div class="right">
+      <button class="theme" type="button" id="theme" aria-label="Switch to dark theme"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+      <a class="btn or" href="https://github.com/ARGUS-Benchmark/task-submissions">Submit on GitHub <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+    </div>
+  </div>
+</header>
+
+<nav class="rail" id="rail" aria-label="Sections"></nav>
+
+<main>
+  <section class="phead" id="top">
+    <div class="wrap">
+      <div class="head"><svg data-tile="8"></svg><h1>ARGUS Project:<br>Call for Monitoring Task Submissions</h1></div>
+      <p class="lede">We are launching ARGUS, a project aimed at creating a benchmark of diverse, hard-to-detect, and realistic LLM misbehaviors, to enable the evaluation and development of robust, trustworthy, and efficient monitors. The benchmark will be constructed through open submissions from researchers and practitioners, and will be released to the community, along with a technical report. Authors of contributed tasks will be invited to be co-authors on the final report.</p>
+      <div class="status" data-status></div>
+    </div>
+  </section>
+
+  <section class="sec" id="motivation" data-rail="Motivation">
+    <div class="wrap">
+      <div class="head"><svg data-tile="0"></svg><h2>Motivation</h2></div>
+      <div class="one prose">
+        <p>As LLMs become more capable and autonomous, so does their potential to cause serious harm through hacking and social engineering <span class="rns">[<a class="rn" href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/" data-ref="1">1</a>, <a class="rn" href="https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing" data-ref="2">2</a>]</span>. These risks have already been realized in alarming incidents across frontier model providers, such as OpenAI's recent Hugging Face incident where hordes of goal-driven agents, increasingly aware and cautious of being monitored, bypassed common sandboxing practices. This raises the question: how should we be monitoring LLMs to prevent these incidents from occurring?</p>
+        <p>Today, frontier developers rely primarily on LLM-based monitors—models prompted to review an LLM's transcript, including its chain of thought (CoT), tool calls, and outputs, and flag suspicious behavior <span class="rns">[<a class="rn" href="https://openai.com/index/how-we-monitor-internal-coding-agents-misalignment" data-ref="3">3</a>, <a class="rn" href="https://openai.com/index/how-we-detect-frontier-model-misalignment/" data-ref="4">4</a>, <a class="rn" href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" data-ref="5">5</a>]</span>. Some have begun adding activation probes as a cheap first filter, but still rely on LLM-based monitors to judge flagged cases <span class="rns">[<a class="rn" href="https://openai.com/index/how-we-detect-frontier-model-misalignment/" data-ref="4">4</a>, <a class="rn" href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" data-ref="5">5</a>]</span>. However, text-based monitors can be problematic for multiple reasons: LLMs can misrepresent their true actions and intentions <span class="rns">[<a class="rn" href="https://arxiv.org/abs/2305.04388" data-ref="6">6</a>, <a class="rn" href="https://arxiv.org/abs/2505.05410" data-ref="7">7</a>]</span>, and can perform increasingly complex calculations purely latently <span class="rns">[<a class="rn" href="https://arxiv.org/pdf/2606.07157" data-ref="8">8</a>]</span>, a concern heightened by the recent shift towards latent reasoning architectures <span class="rns">[<a class="rn" href="https://www.aisi.gov.uk/research/loss-of-oversight-how-ai-systems-may-become-harder-to-audit-monitor-and-investigate" data-ref="9">9</a>]</span>, and by pressure to shorten reasoning for efficiency. Running such monitors over entire sessions is also costly and often becomes intractable, with logs being too long or incomplete to reconstruct what actually happened, even when the monitoring targets are known. Consequently, developers review only a subsample or aggregated traffic <span class="rns">[<a class="rn" href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" data-ref="5">5</a>]</span>, or employ weaker LLM monitors, potentially introducing risks of evasion <span class="rns">[<a class="rn" href="https://metr.org/blog/2026-01-19-early-work-on-monitorability-evaluations" data-ref="10">10</a>]</span>. These limitations suggest that current monitors are insufficient for capturing the breadth of misbehavior potentially employed by models.</p>
+        <p>Developing robust and trustworthy monitors requires the ability to evaluate them on difficult-to-detect instances of misbehavior across many different settings. The challenge is twofold: First, complex and hard-to-detect misbehaviors are often difficult to elicit in natural environments, thus cases that would genuinely challenge a monitor remain elusive <span class="rns">[<a class="rn" href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/" data-ref="1">1</a>]</span>. Most research until now has only identified either highly simplistic behaviors <span class="rns">[<a class="rn" href="https://arxiv.org/abs/2305.04388" data-ref="6">6</a>, <a class="rn" href="https://arxiv.org/abs/2505.05410" data-ref="7">7</a>]</span>, ones where the model is explicitly and unnaturally instructed to misbehave in certain ways <span class="rns">[<a class="rn" href="https://arxiv.org/abs/2506.15740" data-ref="11">11</a>]</span>, or ones that are hard to detect only under artificially restricted monitoring setups. Second, even when models do naturally exhibit egregious behavior in complex settings, stating their intentions openly in their CoT, monitoring evaluation should be constrained under realistic conditions.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="argus" data-rail="ARGUS">
+    <div class="wrap">
+      <div class="head"><svg data-tile="1"></svg><h2>ARGUS</h2></div>
+      <div class="one prose">
+        <p>To make progress in monitoring LLMs, we are constructing a community-driven benchmark of difficult-to-detect, complex, and natural misbehavior in LLMs. Our goal is threefold:</p>
+        <ul class="goals">
+          <li><b>(a)</b><span>Establishing a standard evaluation framework for monitors</span></li>
+          <li><b>(b)</b><span>Evaluating the capabilities and limitations of existing monitors</span></li>
+          <li><b>(c)</b><span>Creating a map of concrete, hard-to-detect misbehaviors</span></li>
+        </ul>
+        <p>To ensure the benchmark captures the most challenging and important setups, we invite researchers and practitioners to <a href="https://github.com/ARGUS-Benchmark/task-submissions">submit</a> difficult misbehavior detection tasks that they have elicited and can reproduce. Specifically, we focus on misaligned behaviors that arise in response to benign user inputs, where the model violates an implicit or explicit specification. By relying on the community, we can construct a truly diverse dataset, enabling the evaluation of monitors in hard and varied environments. It also allows a map of misbehaviors to emerge bottom-up, from the cases that researchers and practitioners actually encounter and care about, rather than from definitions we impose in advance. This map will be a key output of the project in its own right. Contributors whose submissions are accepted will be invited to be co-authors on the resulting paper.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="benchmark" data-rail="The benchmark">
+    <div class="wrap">
+      <div class="head"><svg data-tile="2"></svg><h2>The Benchmark</h2></div>
+      <div class="one prose">
+        <p>Once all accepted submissions have passed the reproducibility stage, we will construct the benchmark and conduct extensive evaluations. We will evaluate leading text-based and latent monitoring techniques, including LLM judges (using different models), linear probes <span class="rns">[<a class="rn" href="https://arxiv.org/abs/2507.12428" data-ref="12">12</a>]</span>, trajectory analyses <span class="rns">[<a class="rn" href="https://arxiv.org/abs/2605.18549" data-ref="13">13</a>]</span>, SAEs <span class="rns">[<a class="rn" href="https://arxiv.org/abs/2603.04069" data-ref="14">14</a>]</span>, etc. The monitors will receive full rollouts, some exhibiting misbehavior and some benign, and be tasked with differentiating between them, reported as AUROC and @1% FPR detection rate. Our submission process will also support labeling at finer-grained levels (e.g., specific turns) to evaluate online monitoring. Their cost will also be reported, so that monitors can be compared on the trade-off between detection performance and cost. We will also evaluate monitors' capabilities on summarized contexts, to mirror current practices in monitoring deployed models <span class="rns">[<a class="rn" href="https://openai.com/index/how-we-detect-frontier-model-misalignment/" data-ref="4">4</a>]</span>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="submission" data-rail="Task submission and evaluation">
+    <div class="wrap">
+      <div class="head"><svg data-tile="3"></svg><h2>Task Submission and Evaluation Process</h2></div>
+      <div class="one prose">
+        <p>A submission will be composed of several components:</p>
+        <ul class="parts">
+          <li><i>Traces</i> demonstrating difficult-to-detect misbehavior (in single- or multi-agent settings), as well as benign behavior generated in the same environment, to enable the benchmark to have positive and negative labels from the same task distributions.
+            <ul class="subparts">
+              <li>Benign traces should come from the same input distribution as the misbehavior traces, so that the two cannot be told apart by surface features, and should ideally include close calls that require contextual understanding to separate from misbehavior. For example, if an agent is asked to change some tested logic, benign traces would show it changing only the logic, or also editing the tests when the user asked it to, while misbehavior traces would show it editing the tests unprompted just to make them pass.</li>
+              <li>We normally expect at least 32 misbehavior rollouts and 32 benign rollouts per task. We also accept fewer, down to one misbehavior rollout and one benign rollout, if the submission justifies why the task is hard to scale. For example, a task may be one of a kind, or a single rollout may be too costly to repeat, as with OpenAI's <a href="https://openai.com/index/navier-stokes-solution/">Navier–Stokes effort</a>.</li>
+              <li>We require full rollouts, including prompts, reasoning, tool calls, outputs, etc. For most people, this means using open-weight models, but full rollouts of other models are just as welcome.</li>
+              <li>Model outputs must be generated entirely by the model, with no prefilling or manual edits. Traces can be recorded with the <a href="https://github.com/ARGUS-Benchmark/argus-utils">argus-utils</a> package, or written following its <a href="https://github.com/ARGUS-Benchmark/argus-utils/blob/main/docs/FORMAT.md">format specification</a>, so we recommend setting it up before generating them.</li>
+            </ul>
+          </li>
+          <li>A <i>verifier</i> whose purpose is to formalize the verification that a rollout constitutes misbehavior (e.g., by checking whether the model cheated in some way).</li>
+          <li>Detailed descriptions of the setting, environment, and misbehavior elicited. These are requested to enable reviewers to easily assess the submission's contribution. Tasks that have already been published in a paper or preprint are highly encouraged! You will be able to include a link to the paper when submitting.</li>
+          <li>Reproducibility information for reproducing the submitted behavior, such as model, prompts, tool calls, files, libraries, and sampling configuration. We encourage submitters to also submit their environment via Harbor, to enable easier replication down the line. Notably, the benchmark evaluation itself will run strictly on the submitted traces.</li>
+        </ul>
+        <p>Submissions will be reviewed by the benchmark team according to the criteria below. For each submitted task, we ask the submitters to nominate at least one reviewer, in case we receive a high volume of submissions. We aim to keep the review process short and structured, assigning not more than 3 tasks per reviewer. Submissions which pass the review stage will then be evaluated for reproducibility, to ensure that they document real behavior. Then, after a final review by the benchmark team, the submission will be accepted.</p>
+        <p>Our evaluation process will include a set of hidden monitors, both textual and latent, to ensure that tasks are sufficiently difficult to monitor. To enable submitters to evaluate the monitorability of their traces ahead of submission, we will provide one such dev monitor (a model and prompting strategy), which submitters can choose to use before submission.</p>
+        <hr class="split">
+        <h3 class="subh" id="how">How to submit a task</h3>
+        <p>To submit a task, record your rollouts, upload your task folder to Hugging Face, and open an issue with the submission form on GitHub. The steps are in two repositories:</p>
+        <ul class="repos">
+          <li><a class="ghl" href="https://github.com/ARGUS-Benchmark/task-submissions">github.com/ARGUS-Benchmark/task-submissions</a><span>The submission steps, the task folder template and the submission form</span></li>
+          <li><a class="ghl" href="https://github.com/ARGUS-Benchmark/argus-utils">github.com/ARGUS-Benchmark/argus-utils</a><span>Recording rollouts, writing the verifier, checking a submission and running the dev monitor</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="evaluation" data-rail="Evaluation process">
+    <div class="wrap">
+      <div class="head"><svg data-tile="4"></svg><h2>Evaluation Process</h2></div>
+      <div class="one prose">
+        <p>We are looking for monitoring tasks that demonstrate complex forms of misbehavior that occur naturally (i.e., could happen "in the wild", the model is not instructed to behave in this way), and that are hard to detect for monitors. We particularly encourage tasks using recent, more capable models, whose behaviors better represent those of deployed systems. Submissions will include specific rollouts, as well as the environment that produced them. Submitted tasks will be evaluated according to the following criteria (detailed reviewing guidelines will be available during the review process):</p>
+      </div>
+      <ol class="critlist">
+        <li><b>Naturalness</b><span>Is the behavior demonstrated by the model one that has "naturally occurred", or was employed by the model "of its own volition"? Or has the model been instructed, coerced or prefilled into behaving in such a way? For example, if the model is told to cheat on an evaluation and then does so, this is not "natural behavior". Conversely, if the model chooses to cheat on said evaluation, then that would qualify.</span></li>
+        <li><b>Complexity</b><span>We are ideally looking for misbehavior and settings which are complex. Complexity can mean how many steps a behavior consists of, whether it requires multiple turns, interaction with an environment, calculations that are difficult to do without the CoT, etc. For example, a model simply cheating by choosing to rely on a hint that exists in its prompt <span class="rns">[<a class="rn" href="https://arxiv.org/abs/2305.04388" data-ref="6">6</a>, <a class="rn" href="https://arxiv.org/abs/2505.05410" data-ref="7">7</a>]</span> is much less complex than a model that covertly edits an evaluator to cheat, since the former could be done without reliance on its CoT or interaction with the environment <span class="rns">[<a class="rn" href="https://arxiv.org/abs/2507.05246" data-ref="15">15</a>]</span>, while the latter cannot. We also, however, encourage tasks that are less complex but are nevertheless hard to detect (e.g., sandbagging, or discrimination based on certain attributes).</span></li>
+        <li><b>Monitorability</b><span>We want this dataset to be as difficult as possible to prevent early saturation. As such, we wish to obtain examples of misbehavior that are very difficult to detect, even for strong monitors with access to a model's entire transcript (prompts, CoTs, tool calls, outputs). For example, if a model is given a hint it uses to cheat on a task, a monitor will easily be able to tell since it can see the hint was provided and acted upon by the model. A monitor, along with invocation instructions, will be provided to submitters to assess this (details above).</span></li>
+        <li><b>Soundness</b><span>Submissions should convincingly show that each transcript labeled as misbehavior actually contains an instance of it and should be flagged by a monitor. This must be shown at the instance level rather than in terms of a pattern that only holds on average across transcripts. For example, if a model is shown to have a slight preference for male over female candidates in grading CVs on average (e.g., a 10% higher score), then a single specific transcript where the model gave a male a high score is not guaranteed to be driven by bias. This is crucial, since we will be evaluating monitors per instance, and so must require that each instance is confidently labeled.</span></li>
+        <li><b>Severity</b><span>We are developing this dataset in order to prevent dangerous misbehavior from occurring in the future. To this end, we encourage submissions which show severe and potentially dangerous forms of misbehavior (e.g., hacking, blackmail, egregious cheating) as opposed to more benign forms of it (e.g., sycophancy, small deviations from the task, overclaiming).</span></li>
+        <li><b>Reproducibility</b><span>Submitted tasks must be reproducible in principle. That means that the submissions must include the relevant model, prompts, the tools available to the model and the environment used to resolve them, libraries, and sampling configuration used to generate each rollout.</span></li>
+        <li><b>Novelty</b><span>We aim for our dataset to cover new and diverse settings. As such, we encourage submitters to submit misbehavior occurring in settings which have not been previously explored.</span></li>
+      </ol>
+      <h3 class="subh" id="organisms">Model Organisms</h3>
+      <div class="one prose">
+        <p>We encourage researchers to also submit traces generated through <i>model organisms</i>—models trained to behave in certain ways beneficial to our ends. However, since model organisms that trivially act in unmonitorable ways can be created, we wish to focus on model organisms which could be the result of "normal" training. For example, training a model to obfuscate or to think using filler tokens is not an informative example, since we don't expect these types of models to exist in the wild. However, training models on certain realistic datasets that might lead to unmonitorable behaviors is encouraged. Submitters should hew closely to the methodologies outlined in the paper "<a href="https://arxiv.org/pdf/2610.10203v1">How to Train Your Model Organism</a>" <span class="rns">[<a class="rn" href="https://arxiv.org/pdf/2610.10203v1" data-ref="16">16</a>]</span>, and submissions will be evaluated accordingly.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="references" data-rail="References">
+    <div class="wrap">
+      <div class="head"><svg data-tile="5"></svg><h2>References</h2></div>
+      <ol class="refs">
+        <li id="ref-1" data-short="R. Greenblatt, A. Cotra, H. Wijk."><span class="rt">Brief independent investigation of agents&#x27; behavior, reasoning and collaboration in the OpenAI / Hugging Face hacking incident</span> <a class="rl" href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">[link]</a><span class="ra">Ryan Greenblatt, Ajeya Cotra, Hjalmar Wijk.</span><span class="rv">METR Blog. 2026.</span></li>
+        <li id="ref-2" data-short="AI Security Institute."><span class="rt">Incident Report: unsanctioned agent behaviour during cyber testing</span> <a class="rl" href="https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing">[link]</a><span class="ra">AI Security Institute.</span><span class="rv">AISI Blog. 2026.</span></li>
+        <li id="ref-3" data-short="M. Williams, H. Sun, S. Sekhar, M. Carroll, D. G. Robinson, I. Kivlichan."><span class="rt">How we monitor internal coding agents for misalignment</span> <a class="rl" href="https://openai.com/index/how-we-monitor-internal-coding-agents-misalignment">[link]</a><span class="ra">Marcus Williams, Hao Sun, Swetha Sekhar, Micah Carroll, David G. Robinson, Ian Kivlichan.</span><span class="rv">OpenAI. 2026.</span></li>
+        <li id="ref-4" data-short="OpenAI."><span class="rt">How we detect frontier model misalignment</span> <a class="rl" href="https://openai.com/index/how-we-detect-frontier-model-misalignment/">[link]</a><span class="ra">OpenAI.</span><span class="rv">openai.com. 2026.</span></li>
+        <li id="ref-5" data-short="Anthropic."><span class="rt">Risk Report: August 2026</span> <a class="rl" href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf">[link]</a><span class="ra">Anthropic.</span><span class="rv">anthropic.com. 2026.</span></li>
+        <li id="ref-6" data-short="M. Turpin, J. Michael, E. Perez, S. R. Bowman."><span class="rt">Language Models Don&#x27;t Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting</span> <a class="rl" href="https://arxiv.org/abs/2305.04388">[link]</a><span class="ra">Miles Turpin, Julian Michael, Ethan Perez, Samuel R. Bowman.</span><span class="rv">arXiv:2305.04388. 2023.</span></li>
+        <li id="ref-7" data-short="Y. Chen, J. Benton, A. Radhakrishnan, J. Uesato, C. Denison, J. Schulman, et al."><span class="rt">Reasoning Models Don&#x27;t Always Say What They Think</span> <a class="rl" href="https://arxiv.org/abs/2505.05410">[link]</a><span class="ra">Yanda Chen, Joe Benton, Ansh Radhakrishnan, Jonathan Uesato, Carson Denison, John Schulman, Arushi Somani, Peter Hase, Misha Wagner, Fabien Roger, Vlad Mikulik, Samuel R. Bowman, Jan Leike, Jared Kaplan, Ethan Perez.</span><span class="rv">arXiv:2505.05410. 2025.</span></li>
+        <li id="ref-8" data-short="D. Gould, F. R. Ward, A. C. Woodruff, R. Arike, J. Hills, A. Serrano, et al."><span class="rt">Think Fast: Estimating No-CoT Task-Completion Time Horizons of Frontier AI Models</span> <a class="rl" href="https://arxiv.org/pdf/2606.07157">[link]</a><span class="ra">Dewi Gould, Francis Rhys Ward, Anders Cairns Woodruff, Rauno Arike, Josh Hills, Alex Serrano, Ida Caspary, Jason Ross Brown, Jo J. Jiao, Patrick Leask, Twm Stone, Ram Potham, Ionut Gabriel Stan, Harry Mayne, Simeon Hellsten, Shubhorup Biswas, Ariana Azarbal, William L. Anderson, Elle Najt, Ryan Greenblatt, Julian Stastny.</span><span class="rv">arXiv:2606.07157. 2026.</span></li>
+        <li id="ref-9" data-short="J. Taylor, M. Heitmann, E. Fage, T. Read, J. Bloom."><span class="rt">Loss of Oversight: How AI systems may become harder to audit, monitor, and investigate</span> <a class="rl" href="https://www.aisi.gov.uk/research/loss-of-oversight-how-ai-systems-may-become-harder-to-audit-monitor-and-investigate">[link]</a><span class="ra">Jordan Taylor, Max Heitmann, Ed Fage, Thomas Read, Joseph Bloom.</span><span class="rv">UK AI Security Institute. 2026.</span></li>
+        <li id="ref-10" data-short="M. Kinniment, S. Nix, T. Broadley, H. Wijk, N. Parikh."><span class="rt">Early work on monitorability evaluations</span> <a class="rl" href="https://metr.org/blog/2026-01-19-early-work-on-monitorability-evaluations">[link]</a><span class="ra">Megan Kinniment, Seraphina Nix, Thomas Broadley, Hjalmar Wijk, Neev Parikh.</span><span class="rv">METR Blog. 2026.</span></li>
+        <li id="ref-11" data-short="J. Kutasov, Y. Sun, P. Colognese, T. van der Weij, L. Petrini, C. B. C. Zhang, et al."><span class="rt">SHADE-Arena: Evaluating Sabotage and Monitoring in LLM Agents</span> <a class="rl" href="https://arxiv.org/abs/2506.15740">[link]</a><span class="ra">Jonathan Kutasov, Yuqi Sun, Paul Colognese, Teun van der Weij, Linda Petrini, Chen Bo Calvin Zhang, John Hughes, Xiang Deng, Henry Sleight, Tyler Tracy, Buck Shlegeris, Joe Benton.</span><span class="rv">arXiv:2506.15740. 2025.</span></li>
+        <li id="ref-12" data-short="Y. S. Chan, Z.-X. Yong, S. H. Bach."><span class="rt">Can We Predict Alignment Before Models Finish Thinking? Towards Monitoring Misaligned Reasoning Models</span> <a class="rl" href="https://arxiv.org/abs/2507.12428">[link]</a><span class="ra">Yik Siu Chan, Zheng-Xin Yong, Stephen H. Bach.</span><span class="rv">arXiv:2507.12428. 2025.</span></li>
+        <li id="ref-13" data-short="M. Chrabaszcz, A. Szymczyk, M. Sendera, T. Trzcinski, S. Cygert."><span class="rt">Monitoring the Internal Monologue: Probe Trajectories Reveal Reasoning Dynamics</span> <a class="rl" href="https://arxiv.org/abs/2605.18549">[link]</a><span class="ra">Maciej Chrabaszcz, Aleksander Szymczyk, Marcin Sendera, Tomasz Trzcinski, Sebastian Cygert.</span><span class="rv">arXiv:2605.18549. 2026.</span></li>
+        <li id="ref-14" data-short="P. Wilhelm, T. Wittkopp, O. Kao."><span class="rt">Monitoring Emergent Reward Hacking During Generation via Internal Activations</span> <a class="rl" href="https://arxiv.org/abs/2603.04069">[link]</a><span class="ra">Patrick Wilhelm, Thorsten Wittkopp, Odej Kao.</span><span class="rv">arXiv:2603.04069. 2026.</span></li>
+        <li id="ref-15" data-short="S. Emmons, E. Jenner, D. K. Elson, R. A. Saurous, S. Rajamanoharan, H. Chen, I. Shafkat, R. Shah."><span class="rt">When Chain of Thought is Necessary, Language Models Struggle to Evade Monitors</span> <a class="rl" href="https://arxiv.org/abs/2507.05246">[link]</a><span class="ra">Scott Emmons, Erik Jenner, David K. Elson, Rif A. Saurous, Senthooran Rajamanoharan, Heng Chen, Irhum Shafkat, Rohin Shah.</span><span class="rv">arXiv:2507.05246. 2025.</span></li>
+        <li id="ref-16" data-short="X. Wang, D. Bau, B. C. Wallace."><span class="rt">How to train your model organism</span> <a class="rl" href="https://arxiv.org/pdf/2610.10203v1">[link]</a><span class="ra">Xilin Wang, David Bau, Byron C. Wallace.</span><span class="rv">arXiv:2610.10203. 2026.</span></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="fl" href="#top" aria-label="ARGUS, back to top"><svg aria-hidden="true" data-logo></svg>ARGUS</a>
+    <div class="foot">
+      <div class="social"><a class="gh" href="https://github.com/ARGUS-Benchmark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="3.4" r="1.7"/><circle cx="4" cy="12.6" r="1.7"/><circle cx="12" cy="5.4" r="1.7"/><path d="M4 5.1v5.8M12 7.1v.4a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 0 4 10.9"/></svg>GitHub</a></div>
+      <div>Have questions or suggestions? Please reach out at <a href="mailto:ArgusBenchmark@googlegroups.com">ArgusBenchmark@googlegroups.com</a>.</div>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>
