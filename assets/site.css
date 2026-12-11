@@ -316,3 +316,9 @@ footer .fl svg{width:35px;height:35px}
 .refs .ra{display:block;margin-top:2px;color:var(--td)}
 .refs .rv{display:block;color:var(--dim);font-style:italic}
 @media(prefers-reduced-motion:reduce){.refcard{transition:none}}
+
+/* a footnote-style aside at the end of a section */
+.fnote{position:relative;margin:38px 0 0;padding-top:14px;font-size:15.5px;line-height:1.5;color:var(--dim)}
+.fnote::before{content:"";position:absolute;top:0;left:0;width:76px;border-top:1px solid var(--line2)}
+.prose .fnote a{color:inherit}
+@media(max-width:660px){.fnote{font-size:15px;margin-top:30px}}
